@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: meal-planner-buddy
+    runtime: docker
+    region: singapore
+    plan: starter
+    healthCheckPath: /api/household
+    disk:
+      name: meal-planner-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_URL
+        value: file:/app/data/mealplanner.db
+      - key: UPLOAD_DIR
+        value: /app/data/uploads
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_API_KEY
+        sync: false

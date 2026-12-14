@@ -1,0 +1,325 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Household {
+  id                     String   @id @default(cuid())
+  name                   String   @default("My Household")
+  currency               String   @default("SGD")
+  helperToken            String   @unique
+  lowFloatThresholdSgd   Float    @default(50)
+  alertEmails            String   @default("")
+  geminiApiKey           String   @default("")
+  pantryDeductionEnabled Boolean  @default(false)
+  onboardingCompleted    Boolean  @default(false)
+  sampleDataLoaded       Boolean  @default(false)
+  healthProfileJson      String
+  groceryStartDate       String   @default("")
+  groceryEndDate         String   @default("")
+  generalShoppingNotes   String   @default("")
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  ingredients            Ingredient[]
+  recipes                Recipe[]
+  mealSchedules          MealSchedule[]
+  groceryListItems       GroceryListItem[]
+  receipts               Receipt[]
+  receiptLineItems       ReceiptLineItem[]
+  receiptItemAliases     ReceiptItemAlias[]
+  priceHistory           PriceHistory[]
+  floatTopUps            FloatTopUp[]
+  inventoryTransactions  InventoryTransaction[]
+  pantryInventory        PantryInventory[]
+  aiUsageLogs            AiUsageLog[]
+}
+
+model Ingredient {
+  id             String   @id @default(cuid())
+  householdId    String
+  code           String
+  category       String   @default("Pantry_Staple")
+  itemName       String
+  defaultUom     String   @default("g")
+  estUnitCostSgd Float    @default(0)
+  isSample       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  household             Household              @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  recipeIngredients     RecipeIngredient[]
+  groceryListItems      GroceryListItem[]
+  receiptLineItems      ReceiptLineItem[]
+  receiptItemAliases    ReceiptItemAlias[]
+  priceHistory          PriceHistory[]
+  inventoryTransactions InventoryTransaction[]
+  pantryInventory       PantryInventory[]
+
+  @@unique([householdId, code])
+  @@unique([householdId, itemName])
+  @@index([householdId])
+}
+
+model Recipe {
+  id                 String   @id @default(cuid())
+  householdId        String
+  code               String
+  name               String
+  cuisineCategory    String   @default("Asian")
+  courseType         String   @default("Main")
+  baseServings       Float    @default(1)
+  kcalPerPortion     Float    @default(0)
+  proteinGPerPortion Float    @default(0)
+  carbGPerPortion    Float    @default(0)
+  fatGPerPortion     Float    @default(0)
+  prepTimeMin        Int      @default(10)
+  cookTimeMin        Int      @default(20)
+  helperVideoUrl     String   @default("")
+  helperSopNotes     String   @default("")
+  status             String   @default("Active Rotation")
+  isSample           Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  household    Household           @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  ingredients  RecipeIngredient[]
+  schedules    MealSchedule[]
+  translations RecipeTranslation[]
+
+  @@unique([householdId, code])
+  @@index([householdId])
+}
+
+model RecipeIngredient {
+  id                String @id @default(cuid())
+  householdId       String
+  recipeId          String
+  ingredientId      String
+  qtyPerBasePortion Float  @default(0)
+  uom               String @default("g")
+  category          String @default("Pantry_Staple")
+  sourceStore       String @default("FairPrice")
+
+  recipe     Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+
+  @@index([recipeId])
+  @@index([ingredientId])
+}
+
+model RecipeTranslation {
+  id             String   @id @default(cuid())
+  recipeId       String
+  language       String
+  translatedName String
+  translatedSop  String
+  sourceHash     String
+  updatedAt      DateTime @updatedAt
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([recipeId, language])
+}
+
+model MealSchedule {
+  id             String   @id @default(cuid())
+  householdId    String
+  code           String?
+  date           String
+  targetTime     String   @default("18:00")
+  mealSlot       String   @default("Dinner")
+  prepType       String   @default("Fresh Cook")
+  recipeId       String
+  targetPortions Float    @default(1)
+  notes          String   @default("")
+  status         String   @default("Planned")
+  isSample       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  recipe    Recipe    @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, date])
+}
+
+model GroceryListItem {
+  id             String   @id @default(cuid())
+  householdId    String
+  ingredientId   String
+  totalNeeded    Float    @default(0)
+  inPantry       Float    @default(0)
+  amountToBuy    Float    @default(0)
+  uom            String   @default("g")
+  relatedRecipes String   @default("")
+  sourceStore    String   @default("FairPrice")
+  checkedOff     Boolean  @default(false)
+  updatedAt      DateTime @updatedAt
+
+  household  Household  @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@unique([householdId, ingredientId])
+}
+
+model Receipt {
+  id                 String    @id @default(cuid())
+  householdId        String
+  code               String
+  submittedAt        DateTime  @default(now())
+  receiptDate        String    @default("")
+  storeName          String    @default("")
+  photo1             String    @default("")
+  photo2             String    @default("")
+  photo3             String    @default("")
+  helperNote         String    @default("")
+  paymentSource      String    @default("Helper_Float")
+  subtotalSgd        Float?
+  discountVoucherSgd Float     @default(0)
+  receiptTotalSgd    Float?
+  scanStatus         String    @default("Pending_Scan")
+  scanNotes          String    @default("")
+  processedAt        DateTime?
+
+  household    Household         @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  lineItems    ReceiptLineItem[]
+  priceHistory PriceHistory[]
+
+  @@index([householdId, submittedAt])
+}
+
+model ReceiptLineItem {
+  id                 String  @id @default(cuid())
+  householdId        String
+  receiptId          String
+  rawReceiptText     String
+  itemClassification String  @default("Meal_Ingredient")
+  ingredientId       String?
+  rawQty             Float   @default(1)
+  rawUom             String  @default("")
+  baseQty            Float?
+  lineTotalSgd       Float   @default(0)
+  matchSource        String  @default("Gemini_High")
+  confidence         Float   @default(0)
+  reviewStatus       String  @default("Auto_Approved")
+  reviewReason       String  @default("")
+  saveAsAlias        Boolean @default(false)
+  syncedToLogs       Boolean @default(false)
+
+  household  Household   @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  receipt    Receipt     @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  ingredient Ingredient? @relation(fields: [ingredientId], references: [id], onDelete: SetNull)
+
+  @@index([receiptId])
+  @@index([householdId, reviewStatus])
+}
+
+model ReceiptItemAlias {
+  id                 String   @id @default(cuid())
+  householdId        String
+  normalizedRawKey   String
+  storeScope         String   @default("ALL")
+  itemClassification String   @default("Meal_Ingredient")
+  ingredientId       String?
+  defaultPackBaseQty Float?
+  defaultBaseUom     String   @default("")
+  timesMatched       Int      @default(1)
+  lastUsed           String   @default("")
+  updatedAt          DateTime @updatedAt
+
+  household  Household   @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  ingredient Ingredient? @relation(fields: [ingredientId], references: [id], onDelete: SetNull)
+
+  @@unique([householdId, normalizedRawKey, storeScope])
+}
+
+model PriceHistory {
+  id              String   @id @default(cuid())
+  householdId     String
+  date            String
+  storeName       String
+  ingredientId    String
+  baseQty         Float
+  baseUom         String
+  lineTotalSgd    Float
+  paidUnitCostSgd Float
+  rollingAvg3Sgd  Float
+  receiptId       String?
+  lineItemId      String?  @unique
+  applyToMaster   String   @default("No")
+  createdAt       DateTime @default(now())
+
+  household  Household  @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+  receipt    Receipt?   @relation(fields: [receiptId], references: [id], onDelete: SetNull)
+
+  @@index([householdId, ingredientId])
+}
+
+model FloatTopUp {
+  id          String   @id @default(cuid())
+  householdId String
+  date        String
+  amountSgd   Float
+  method      String   @default("Cash")
+  notes       String   @default("")
+  createdAt   DateTime @default(now())
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, date])
+}
+
+model InventoryTransaction {
+  id           String   @id @default(cuid())
+  householdId  String
+  date         String
+  receiptId    String?
+  lineItemId   String?  @unique
+  ingredientId String
+  txnType      String   @default("Purchase_In")
+  qtyDelta     Float
+  baseUom      String
+  storeName    String   @default("")
+  unitCostSgd  Float    @default(0)
+  createdAt    DateTime @default(now())
+
+  household  Household  @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, ingredientId])
+}
+
+model PantryInventory {
+  id           String   @id @default(cuid())
+  householdId  String
+  ingredientId String
+  currentQty   Float    @default(0)
+  uom          String   @default("g")
+  status       String   @default("In_Stock_Raw")
+  lastUpdated  DateTime @default(now())
+
+  household  Household  @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@unique([householdId, ingredientId])
+}
+
+model AiUsageLog {
+  id           String   @id @default(cuid())
+  householdId  String
+  feature      String
+  model        String
+  promptTokens Int      @default(0)
+  outputTokens Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, createdAt])
+}

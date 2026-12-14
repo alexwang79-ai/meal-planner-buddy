@@ -1,0 +1,15 @@
+services:
+  meal-planner:
+    build: .
+    container_name: meal-planner-buddy
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - DATABASE_URL=file:/app/data/mealplanner.db
+      - UPLOAD_DIR=/app/data/uploads
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "3000:3000"

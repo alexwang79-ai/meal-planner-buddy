@@ -1,0 +1,16 @@
+{
+  "name": "Meal Planner Buddy",
+  "short_name": "MealBuddy",
+  "description": "Household Meal Planner, AI Sous-Chef, Receipt Scanner & Helper Portal",
+  "start_url": "/calendar",
+  "display": "standalone",
+  "background_color": "#0E1116",
+  "theme_color": "#0E1116",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

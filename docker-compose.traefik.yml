@@ -1,0 +1,22 @@
+# Optional Traefik HTTPS override for VPS users (Hostinger, DigitalOcean, Hetzner).
+# Usage:
+#   1. Replace `meals.yourdomain.com`, `mytlschallenge`, and `n8n_default` below.
+#   2. Run: docker compose -f docker-compose.yml -f docker-compose.traefik.yml up -d --build
+
+services:
+  meal-planner:
+    ports: !reset []
+    networks:
+      - traefik_proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.mealplanner.rule=Host(`meals.yourdomain.com`)"
+      - "traefik.http.routers.mealplanner.entrypoints=websecure"
+      - "traefik.http.routers.mealplanner.tls=true"
+      - "traefik.http.routers.mealplanner.tls.certresolver=mytlschallenge"
+      - "traefik.http.services.mealplanner.loadbalancer.server.port=3000"
+
+networks:
+  traefik_proxy:
+    external: true
+    name: n8n_default

@@ -1,0 +1,9 @@
+node_modules/
+.next/
+data/mealplanner.db
+data/mealplanner.db-journal
+data/uploads/
+.env
+.env.local
+*.log
+*.tsbuildinfo
