@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meal Planner Buddy — Interactive Showcase</title>
+  <meta name="description" content="Self-hosted mobile-first Singapore household meal planner, AI Sous-Chef, receipt scanner & zero-login Helper Portal (EN / Tagalog / Bahasa Indonesia)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root, html.dark {
+      --bg: #0b0e14;
+      --bg-elev: #141923;
+      --bg-card: #181e2a;
+      --bg-subtle: #111620;
+      --border: #252e3f;
+      --text: #f1f5f9;
+      --text-2: #94a3b8;
+      --text-3: #64748b;
+      --sky: #38bdf8;
+      --sky-strong: #0ea5e9;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --sky-ink: #04131c;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --cyan: #22d3ee;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.15);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    html.light {
+      --bg: #f8fafc;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-2: #475569;
+      --text-3: #64748b;
+      --sky: #0284c7;
+      --sky-strong: #0369a1;
+      --sky-soft: rgba(2, 132, 199, 0.1);
+      --sky-ink: #ffffff;
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.12);
+      --cyan: #0891b2;
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.12);
+      --shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+
+    /* Ambient Hero Glow */
+    .hero-glow {
+      position: absolute;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 900px;
+      height: 520px;
+      background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.22) 0%, rgba(16, 185, 129, 0.08) 45%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(20px);
+    }
+
+    /* Sticky Navbar */
+    nav.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--sky), var(--emerald));
+      color: #04131c;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+    .nav-links {
+      display: none;
+      gap: 24px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .nav-links a { color: var(--text-2); text-decoration: none; transition: color 0.15s; }
+    .nav-links a:hover { color: var(--sky); }
+    @media (min-width: 820px) { .nav-links { display: flex; } }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--sky);
+      color: var(--sky-ink);
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.28);
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-ghost {
+      background: var(--bg-card);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--sky); }
+    .btn-sm { padding: 7px 12px; font-size: 0.78rem; border-radius: 10px; }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      padding: 64px 0 44px;
+      text-align: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--sky-soft);
+      border: 1px solid color-mix(in srgb, var(--sky) 35%, transparent);
+      color: var(--sky);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(2.1rem, 5.2vw, 3.7rem);
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      max-width: 820px;
+      margin: 0 auto 18px;
+    }
+    .grad-text {
+      background: linear-gradient(95deg, var(--sky) 0%, var(--emerald) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.16rem);
+      color: var(--text-2);
+      max-width: 650px;
+      margin: 0 auto 28px;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 42px;
+    }
+    .hero-media {
+      position: relative;
+      max-width: 960px;
+      margin: 0 auto;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .hero-media img { display: block; width: 100%; height: auto; }
+
+    /* Stats Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 36px auto 0;
+      max-width: 960px;
+    }
+    @media (min-width: 720px) { .stats-strip { grid-template-columns: repeat(4, 1fr); } }
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-num { font-size: 1.35rem; font-weight: 900; color: var(--sky); }
+    .stat-lbl { font-size: 0.78rem; color: var(--text-2); margin-top: 2px; }
+
+    /* Sections */
+    section { padding: 64px 0; }
+    .sec-head { text-align: center; max-width: 680px; margin: 0 auto 36px; }
+    .sec-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--sky);
+      margin-bottom: 8px;
+    }
+    .sec-head h2 {
+      font-size: clamp(1.6rem, 3.6vw, 2.4rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin-bottom: 10px;
+    }
+    .sec-head p { color: var(--text-2); font-size: 0.96rem; }
+
+    /* Interactive Playground Shell */
+    .demo-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .demo-tab {
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .demo-tab.active {
+      background: var(--sky);
+      color: var(--sky-ink);
+      border-color: var(--sky);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.25);
+    }
+
+    .playground-stage {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    @media (min-width: 720px) { .playground-stage { padding: 28px; } }
+    .demo-panel { display: none; }
+    .demo-panel.active { display: block; animation: fadeUp 0.25s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (min-width: 860px) { .grid-2 { grid-template-columns: 1.15fr 0.85fr; } }
+
+    .card-inner {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--sky);
+      color: var(--sky-ink);
+      border-color: var(--sky);
+    }
+
+    /* Macro Progress Bars */
+    .macro-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+    .macro-item { display: flex; flex-direction: column; gap: 4px; }
+    .macro-top { display: flex; justify-content: space-between; font-size: 0.75rem; }
+    .bar-track { height: 7px; border-radius: 99px; background: var(--bg-card); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.35s cubic-bezier(.22,1,.36,1); }
+
+    /* Dish rows */
+    .dish-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+    .badge-sky { background: var(--sky-soft); color: var(--sky); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); }
+
+    /* Phone Frame for Helper Portal Demo */
+    .phone-frame {
+      max-width: 390px;
+      margin: 0 auto;
+      background: var(--bg);
+      border: 6px solid #262e3d;
+      border-radius: 34px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .phone-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+    }
+    .phone-body { padding: 14px; min-height: 360px; max-height: 410px; overflow-y: auto; }
+    .phone-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      padding: 8px 4px;
+    }
+    .phone-nav button {
+      background: none;
+      border: none;
+      color: var(--text-2);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 6px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .phone-nav button.active { color: var(--sky); }
+
+    /* Receipt Laser Scan Animation */
+    .receipt-paper {
+      position: relative;
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      overflow: hidden;
+      border: 1px dashed #cbd5e1;
+    }
+    .scan-beam {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #38bdf8, #10b981, transparent);
+      box-shadow: 0 0 18px #38bdf8;
+      top: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .scan-beam.scanning {
+      opacity: 1;
+      animation: laser 1.1s ease-in-out infinite;
+    }
+    @keyframes laser {
+      0% { top: 0%; }
+      50% { top: 96%; }
+      100% { top: 0%; }
+    }
+
+    /* Hosting Cards */
+    .host-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 820px) { .host-grid { grid-template-columns: repeat(3, 1fr); } }
+    .host-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .host-card:hover { transform: translateY(-3px); border-color: var(--sky); }
+    .host-card.featured {
+      border-color: var(--sky);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--sky) 8%, var(--bg-card)) 0%, var(--bg-card) 55%);
+    }
+
+    .code-snippet {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      color: var(--sky);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      text-align: center;
+      color: var(--text-2);
+      font-size: 0.85rem;
+    }
+    footer a { color: var(--sky); text-decoration: none; font-weight: 600; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--emerald);
+      color: #04131c;
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 12px 18px;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(16, 185, 129, 0.35);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 99;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark">MB</span>
+        <span>Meal Planner Buddy</span>
+      </a>
+      <div class="nav-links">
+        <a href="#playground">Interactive Demo</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#self-host">Host Your Own</a>
+      </div>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeBtn" title="Toggle Dark / Light Mode" aria-label="Toggle theme">☀️</button>
+        <a class="btn btn-ghost btn-sm" href="https://github.com/alexwang79-ai/meal-planner-buddy" target="_blank" rel="noreferrer">
+          GitHub ↗
+        </a>
+        <a class="btn btn-primary btn-sm" href="https://render.com/deploy?repo=https://github.com/alexwang79-ai/meal-planner-buddy" target="_blank" rel="noreferrer">
+          Deploy Free
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="hero-glow"></div>
+    <div class="container" style="position: relative; z-index: 1;">
+      <div class="pill">🇸🇬 Built for Singapore Households · Open Source · 100% Your Data</div>
+      <h1>Home Cooking, Macros &amp; Grocery Cash — <span class="grad-text">On Autopilot.</span></h1>
+      <p>
+        A sleek mobile-first web app with a tap-to-plan calendar, built-in <strong>AI Sous-Chef</strong> (YouTube, web links &amp; prompts), automatic <strong>FairPrice &amp; Wet Market receipt OCR</strong>, and a zero-login <strong>Helper Portal in EN / Tagalog / Bahasa</strong>.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#playground">✨ Try Interactive Demo Below</a>
+        <a class="btn btn-ghost" href="https://github.com/alexwang79-ai/meal-planner-buddy" target="_blank" rel="noreferrer">
+          ⭐ View on GitHub
+        </a>
+        <a class="btn btn-ghost" href="https://render.com/deploy?repo=https://github.com/alexwang79-ai/meal-planner-buddy" target="_blank" rel="noreferrer">
+          🚀 1-Click Deploy on Render
+        </a>
+      </div>
+
+      <div class="hero-media">
+        <img src="./hero-showcase.jpg" alt="Meal Planner Buddy Owner Calendar & Dedicated Helper Portal" />
+      </div>
+
+      <div class="stats-strip tabular">
+        <div class="stat-box">
+          <div class="stat-num">1-Click</div>
+          <div class="stat-lbl">YouTube / URL → Recipe Vault</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">EN · TL · ID</div>
+          <div class="stat-lbl">Zero-Login Helper Portal</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">$0.00</div>
+          <div class="stat-lbl">Auto Leftover / Reheat Math</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">100%</div>
+          <div class="stat-lbl">Self-Hosted SQLite Custody</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Interactive Playground -->
+  <section id="playground">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-eyebrow">Live Interactive Sandbox</div>
+        <h2>Don’t Just Read About It — Play With It!</h2>
+        <p>Click through all 4 core workflows right here. Everything below runs live in your browser to mirror the real app experience.</p>
+      </div>
+
+      <div class="demo-tabs" role="tablist">
+        <button class="demo-tab active" data-tab="cal">📅 1. Calendar &amp; Macros</button>
+        <button class="demo-tab" data-tab="ai">🤖 2. AI Sous-Chef Buddy</button>
+        <button class="demo-tab" data-tab="helper">👩‍🍳 3. Helper Portal (EN/TL/ID)</button>
+        <button class="demo-tab" data-tab="ocr">🧾 4. SG Receipt OCR &amp; Float</button>
+      </div>
+
+      <div class="playground-stage">
+        <!-- DEMO 1: CALENDAR & MACROS -->
+        <div class="demo-panel active" id="panel-cal">
+          <div class="grid-2">
+            <div class="card-inner">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <div>
+                  <span class="badge badge-sky">DINNER SLOT · THU DEC 14</span>
+                  <h3 style="font-size:1.05rem;margin-top:4px;">Tap dishes below to stack into Dinner</h3>
+                </div>
+                <span class="tabular" id="calCostBadge" style="font-weight:900;font-size:1.15rem;color:var(--emerald);">$23.04</span>
+              </div>
+
+              <!-- 2-Level Filters -->
+              <div style="display:flex;flex-wrap:wrap;gap:12px;margin:12px 0;">
+                <div class="chip-row" id="courseChips">
+                  <button class="chip active" data-val="ALL">All</button>
+                  <button class="chip" data-val="Main">Main</button>
+                  <button class="chip" data-val="Side">Side</button>
+                </div>
+                <div class="chip-row" id="cuisineChips">
+                  <button class="chip active" data-val="ALL">All</button>
+                  <button class="chip" data-val="Asian">Asian</button>
+                  <button class="chip" data-val="Western">Western</button>
+                </div>
+              </div>
+
+              <div id="catalogPicker" style="display:grid;gap:8px;margin-bottom:16px;"></div>
+
+              <div style="border-top:1px solid var(--border);padding-top:12px;">
+                <div style="font-size:0.75rem;font-weight:700;color:var(--text-2);margin-bottom:6px;">SCHEDULED FOR DINNER (click Leftover toggle to test $0.00 rule!)</div>
+                <div id="scheduledDinnerList"></div>
+              </div>
+            </div>
+
+            <div class="card-inner">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <div style="font-size:0.72rem;font-weight:700;color:var(--sky);text-transform:uppercase;">Live Daily Macro Rollup</div>
+                  <div style="font-size:1.2rem;font-weight:900;" class="tabular" id="calKcalBig">1,082 / 1,800 kcal</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:0.72rem;color:var(--text-2);">Est. Day Cost</div>
+                  <div style="font-size:1.25rem;font-weight:900;color:var(--emerald);" class="tabular" id="calCostBig">$23.04</div>
+                </div>
+              </div>
+
+              <div class="macro-grid tabular">
+                <div class="macro-item">
+                  <div class="macro-top"><span>Calories</span><strong id="mKcal">1082 / 1800</strong></div>
+                  <div class="bar-track"><div class="bar-fill" id="bKcal" style="background:var(--sky);width:60%;"></div></div>
+                </div>
+                <div class="macro-item">
+                  <div class="macro-top"><span>Protein</span><strong id="mProt" style="color:var(--emerald);">112g / 150g</strong></div>
+                  <div class="bar-track"><div class="bar-fill" id="bProt" style="background:var(--emerald);width:75%;"></div></div>
+                </div>
+                <div class="macro-item">
+                  <div class="macro-top"><span>Carbs</span><strong id="mCarb" style="color:var(--cyan);">44g / 100g</strong></div>
+                  <div class="bar-track"><div class="bar-fill" id="bCarb" style="background:var(--cyan);width:44%;"></div></div>
+                </div>
+                <div class="macro-item">
+                  <div class="macro-top"><span>Fat</span><strong id="mFat" style="color:var(--amber);">52g / 65g</strong></div>
+                  <div class="bar-track"><div class="bar-fill" id="bFat" style="background:var(--amber);width:80%;"></div></div>
+                </div>
+              </div>
+
+              <div style="margin-top:18px;padding:12px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);font-size:0.8rem;color:var(--text-2);">
+                💡 <strong style="color:var(--text);">Smart Batch Prep Math:</strong> Mark any dish as <strong>Leftover / Reheat</strong> and its cost immediately drops to <strong>$0.00</strong> while staying excluded from your Grocery Engine shopping list — zero double-counting!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DEMO 2: AI SOUS-CHEF BUDDY -->
+        <div class="demo-panel" id="panel-ai">
+          <div class="grid-2">
+            <div class="card-inner" style="display:flex;flex-direction:column;gap:12px;">
+              <div style="font-size:0.78rem;font-weight:700;color:var(--sky);">CHOOSE A SAMPLE INPUT (PROMPT, YOUTUBE, OR BLOG URL)</div>
+              <div class="chip-row" id="aiPresets">
+                <button class="chip active" data-preset="yt">📺 YouTube: Soy-Ginger Chicken</button>
+                <button class="chip" data-preset="prompt">💬 Prompt: High-Protein Gyudon</button>
+                <button class="chip" data-preset="url">🌐 Web Blog: Crispy Miso Salmon</button>
+              </div>
+
+              <div id="aiUserBubble" style="align-self:flex-end;background:var(--sky);color:var(--sky-ink);padding:10px 14px;border-radius:14px;font-size:0.84rem;font-weight:600;max-width:92%;"></div>
+              <div id="aiReplyBubble" style="background:var(--bg-card);border:1px solid var(--border);padding:12px 14px;border-radius:14px;font-size:0.84rem;line-height:1.5;"></div>
+
+              <!-- Interactive Substitute vs Add Card -->
+              <div id="aiMissingCard" style="border:1px solid var(--amber);background:var(--amber-soft);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;">
+                <div style="font-size:0.74rem;font-weight:800;color:var(--amber);text-transform:uppercase;">⚠ Missing From Master Ingredient Catalog</div>
+                <div id="aiMissingTitle" style="font-size:0.88rem;font-weight:700;"></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <button class="btn btn-ghost btn-sm" id="btnSubExisting" onclick="resolveAiChoice('sub')">🔄 Substitute w/ Existing</button>
+                  <button class="btn btn-primary btn-sm" id="btnAddNew" onclick="resolveAiChoice('add')">➕ Add New to Catalog</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-inner" style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="badge badge-sky" id="aiPreviewTags">Asian · Main · 1 Base Portion</span>
+                <span class="tabular" id="aiPreviewCost" style="font-weight:800;color:var(--emerald);">$5.40 / portion</span>
+              </div>
+              <h3 id="aiPreviewName" style="font-size:1.1rem;font-weight:800;"></h3>
+              <div id="aiPreviewMacros" class="chip-row tabular"></div>
+              <div id="aiPreviewIngs" style="font-size:0.8rem;display:grid;gap:6px;"></div>
+              <pre id="aiPreviewSop" style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:10px;font-family:inherit;font-size:0.76rem;white-space:pre-wrap;color:var(--text-2);"></pre>
+              <button class="btn btn-primary" id="aiSaveBtn" onclick="saveAiDemoRecipe()">⚡ 1-Click Save to Recipe Vault</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DEMO 3: HELPER PORTAL (EN / TL / ID) -->
+        <div class="demo-panel" id="panel-helper">
+          <div class="grid-2" style="align-items:center;">
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <span class="badge badge-emerald" style="align-self:flex-start;">ZERO LOGIN · MAGIC LINK + QR CODE</span>
+              <h3 style="font-size:1.35rem;font-weight:900;">Test the Live EN / Tagalog / Bahasa Switcher</h3>
+              <p style="font-size:0.9rem;color:var(--text-2);">
+                Your helper scans a single QR code once and taps <strong>Add to Home Screen</strong>. She never sees owner settings, macro math, or messy spreadsheets — just her 3 clean tabs in her preferred language.
+              </p>
+              <div class="card-inner" style="font-size:0.84rem;display:grid;gap:8px;">
+                <div>👉 Click <strong>EN · TL · ID</strong> inside the phone header to translate the Cooking SOPs live!</div>
+                <div>👉 Tap <strong>Shopping List</strong> inside the phone to tick off FairPrice items.</div>
+                <div>👉 Tap <strong>Cash &amp; Receipts</strong> to see her clean balance shield (she never sees internal review flags).</div>
+              </div>
+            </div>
+
+            <!-- Interactive Phone Mockup -->
+            <div class="phone-frame">
+              <div class="phone-top">
+                <div>
+                  <div id="hpTitle" style="font-weight:800;font-size:0.9rem;">Helper Portal</div>
+                  <div style="font-size:0.7rem;color:var(--text-2);">My Singapore Household</div>
+                </div>
+                <div class="chip-row" id="langSwitcher">
+                  <button class="chip active" onclick="setHelperLang('en', this)">EN</button>
+                  <button class="chip" onclick="setHelperLang('tl', this)">TL</button>
+                  <button class="chip" onclick="setHelperLang('id', this)">ID</button>
+                </div>
+              </div>
+              <div class="phone-body" id="hpBody"></div>
+              <div class="phone-nav">
+                <button class="active" data-htab="sched" onclick="setHelperTab('sched', this)"><span>📅</span><span id="htab1">Meal Schedule</span></button>
+                <button data-htab="shop" onclick="setHelperTab('shop', this)"><span>🛒</span><span id="htab2">Shopping List</span></button>
+                <button data-htab="cash" onclick="setHelperTab('cash', this)"><span>💰</span><span id="htab3">Cash &amp; Receipts</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DEMO 4: SG RECEIPT OCR & CASH FLOAT -->
+        <div class="demo-panel" id="panel-ocr">
+          <div class="grid-2">
+            <div class="card-inner" style="display:flex;flex-direction:column;gap:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="badge badge-amber">FAIRPRICE / WET MARKET SIMULATOR</span>
+                <button class="btn btn-ghost btn-sm" onclick="resetOcrDemo()">↺ Reset $168.40</button>
+              </div>
+              <div class="receipt-paper" id="receiptPaper">
+                <div class="scan-beam" id="scanBeam"></div>
+                <div style="text-align:center;font-weight:800;margin-bottom:8px;">NTUC FAIRPRICE CO-OP LTD<br/>9% GST INCLUDED · SINGAPORE</div>
+                <div>NF JP CUCUMBER 400G .......... $2.65</div>
+                <div>PSB SPO ONION 100G ........... $1.40</div>
+                <div>FP PASAR CARROTS 1PK ......... $1.85</div>
+                <div>KAMPONG CHICKEN 1.2KG ....... $15.60</div>
+                <div>HANA LEM DISHWASH 1L ......... $3.95</div>
+                <div>PLASTIC CARRIER BAG .......... $0.05</div>
+                <div style="border-top:1px dashed #94a3b8;margin:8px 0;padding-top:6px;display:flex;justify-content:space-between;">
+                  <span>LINKPOINTS VOUCHER</span><span>-$3.00</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-weight:900;font-size:0.86rem;">
+                  <span>TOTAL PAID (CASH)</span><span>$22.50</span>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button class="btn btn-primary" onclick="runOcrScan('fairprice')">📸 Scan FairPrice ($22.50)</button>
+                <button class="btn btn-ghost" onclick="runOcrScan('wetmarket')">🥬 Log Wet Market ($18.00)</button>
+              </div>
+            </div>
+
+            <div class="card-inner" style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <div style="font-size:0.72rem;font-weight:700;color:var(--text-2);text-transform:uppercase;">Live Helper Cash Float</div>
+                  <div id="ocrFloatVal" class="tabular" style="font-size:2rem;font-weight:900;color:var(--emerald);">$168.40</div>
+                </div>
+                <span id="ocrFloatBadge" class="badge badge-emerald">Healthy (Threshold $50)</span>
+              </div>
+
+              <div id="ocrResults" style="display:grid;gap:8px;font-size:0.8rem;">
+                <div style="color:var(--text-2);padding:16px 0;text-align:center;">
+                  Click <strong>Scan FairPrice ($22.50)</strong> to watch Gemini Vision parse items, tag Non-Meal soap, remember SKUs, and update Cash Float immediately!
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="how-it-works" style="padding-top:20px;">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-eyebrow">Built For Real Life</div>
+        <h2>Everything Connects Automatically</h2>
+        <p>No duplicate spreadsheets, no double-counted leftovers, and no guessing how much cash is left in the grocery pouch.</p>
+      </div>
+      <div class="host-grid">
+        <div class="host-card">
+          <div>
+            <span class="badge badge-sky">1 · PLAN &amp; CREATE</span>
+            <h3 style="margin:10px 0 6px;font-size:1.1rem;">Tap Calendar + AI Sous-Chef</h3>
+            <p style="font-size:0.86rem;color:var(--text-2);">Generate recipes from YouTube or prompts tailored to your family’s health targets, then stack Main &amp; Side dishes straight onto Breakfast, Lunch, or Dinner.</p>
+          </div>
+        </div>
+        <div class="host-card">
+          <div>
+            <span class="badge badge-emerald">2 · COOK &amp; SHOP</span>
+            <h3 style="margin:10px 0 6px;font-size:1.1rem;">Helper Portal Syncs Live</h3>
+            <p style="font-size:0.86rem;color:var(--text-2);">Your helper opens her home-screen icon, switches to Tagalog or Bahasa if she prefers, sees scaled grams &amp; SOP steps, and checks off groceries as she shops.</p>
+          </div>
+        </div>
+        <div class="host-card">
+          <div>
+            <span class="badge badge-amber">3 · SCAN &amp; TRACK</span>
+            <h3 style="margin:10px 0 6px;font-size:1.1rem;">Receipts Update Everything</h3>
+            <p style="font-size:0.86rem;color:var(--text-2);">One receipt photo updates her Cash Float balance immediately, remembers unknown supermarket SKUs, flags real price inflation, and logs pantry inflows from Day 1.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Self-Host Section -->
+  <section id="self-host" style="padding-top:20px;">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-eyebrow">100% Free &amp; Open Source</div>
+        <h2>Launch Your Own Private Copy in 5 Minutes</h2>
+        <p>Pick your comfort level — you only need one free Gemini API key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" style="color:var(--sky);font-weight:700;">Google AI Studio</a>.</p>
+      </div>
+
+      <div class="host-grid">
+        <div class="host-card featured">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <span class="badge badge-sky" style="align-self:flex-start;">EASIEST · NO CODING</span>
+            <h3 style="font-size:1.15rem;">☁️ 1-Click Render (Singapore)</h3>
+            <p style="font-size:0.85rem;color:var(--text-2);">Zero terminal commands. Uses our pre-built <code>render.yaml</code> blueprint in Render’s Singapore region with a persistent SQLite disk.</p>
+          </div>
+          <a class="btn btn-primary" href="https://render.com/deploy?repo=https://github.com/alexwang79-ai/meal-planner-buddy" target="_blank" rel="noreferrer">
+            🚀 Deploy on Render →
+          </a>
+        </div>
+
+        <div class="host-card">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <span class="badge badge-emerald" style="align-self:flex-start;">FOR AI AGENT USERS</span>
+            <h3 style="font-size:1.15rem;">🤖 Let Your AI Agent Set It Up</h3>
+            <p style="font-size:0.85rem;color:var(--text-2);">Use Antigravity, Cursor, Claude Code, or Gemini? Hand it our bundled <code>SKILL.md</code> and let your AI walk you through deployment &amp; customization.</p>
+            <div class="code-snippet" id="agentPromptText">Read https://github.com/alexwang79-ai/meal-planner-buddy/blob/main/skills/meal-planner-buddy-setup/SKILL.md and help me deploy Meal Planner Buddy for my household!</div>
+          </div>
+          <button class="btn btn-ghost" onclick="copyAgentPrompt()">📋 Copy Prompt for Your AI Agent</button>
+        </div>
+
+        <div class="host-card">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <span class="badge badge-amber" style="align-self:flex-start;">VPS / DOCKER PROS</span>
+            <h3 style="font-size:1.15rem;">🐳 Docker Compose / Hostinger</h3>
+            <p style="font-size:0.85rem;color:var(--text-2);">Already run a VPS or NAS? Spin up in 1 command with optional Traefik HTTPS labels included.</p>
+            <div class="code-snippet">git clone https://github.com/alexwang79-ai/meal-planner-buddy.git
+cd meal-planner-buddy
+docker compose up -d --build</div>
+          </div>
+          <a class="btn btn-ghost" href="https://github.com/alexwang79-ai/meal-planner-buddy/blob/main/SETUP_GUIDE.md" target="_blank" rel="noreferrer">
+            📖 Open Full Setup Guide →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container" style="display:flex;flex-direction:column;gap:10px;align-items:center;">
+      <div style="font-weight:800;color:var(--text);font-size:1rem;">🍱 Meal Planner Buddy</div>
+      <div>
+        <a href="https://github.com/alexwang79-ai/meal-planner-buddy" target="_blank" rel="noreferrer">GitHub Repository</a> ·
+        <a href="https://github.com/alexwang79-ai/meal-planner-buddy/blob/main/SETUP_GUIDE.md" target="_blank" rel="noreferrer">Setup Guide</a> ·
+        <a href="https://github.com/alexwang79-ai/meal-planner-buddy/blob/main/skills/meal-planner-buddy-setup/SKILL.md" target="_blank" rel="noreferrer">AI Agent SKILL.md</a> ·
+        <a href="https://render.com/deploy?repo=https://github.com/alexwang79-ai/meal-planner-buddy" target="_blank" rel="noreferrer">1-Click Deploy</a>
+      </div>
+      <div style="font-size:0.78rem;color:var(--text-3);">MIT License · Built with Next.js 15, Prisma SQLite &amp; Google Gemini</div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast">Saved!</div>
+
+  <script>
+    // ---------- Theme Toggle ----------
+    const themeBtn = document.getElementById('themeBtn');
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', !isDark);
+      document.documentElement.classList.toggle('light', isDark);
+      themeBtn.textContent = isDark ? '🌙' : '☀️';
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    // ---------- Demo Tab Switching ----------
+    document.querySelectorAll('.demo-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.demo-tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.demo-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ---------- DEMO 1: Interactive Calendar & Macro Rollup ----------
+    const CATALOG = [
+      { id: 'r1', name: 'Cantonese Steamed White Fish Fillet', course: 'Main', cuisine: 'Asian', kcal: 377, p: 47, c: 8, f: 16, cost: 9.75 },
+      { id: 'r2', name: 'Zi Char Garlic Stir-Fried Kang Kong', course: 'Side', cuisine: 'Asian', kcal: 164, p: 9, c: 14, f: 10, cost: 1.77 },
+      { id: 'r3', name: 'Soy-Ginger Braised Chicken Thighs', course: 'Main', cuisine: 'Asian', kcal: 445, p: 44, c: 8, f: 25, cost: 4.80 },
+      { id: 'r4', name: 'Pan-Seared Lemon Garlic Salmon', course: 'Main', cuisine: 'Western', kcal: 460, p: 42, c: 3, f: 30, cost: 9.60 },
+      { id: 'r5', name: 'Roasted Garlic Olive Oil Broccoli', course: 'Side', cuisine: 'Western', kcal: 155, p: 6, c: 13, f: 10, cost: 1.95 },
+      { id: 'r6', name: 'Classic Chinese Scallion Scrambled Eggs', course: 'Side', cuisine: 'Asian', kcal: 295, p: 20, c: 3, f: 22, cost: 2.30 },
+    ];
+
+    let selCourse = 'ALL';
+    let selCuisine = 'ALL';
+    let scheduled = [
+      { uid: 1, recipeId: 'r1', portions: 2, leftover: false },
+      { uid: 2, recipeId: 'r2', portions: 2, leftover: false },
+    ];
+    let nextUid = 3;
+
+    function renderCalDemo() {
+      const picker = document.getElementById('catalogPicker');
+      const filtered = CATALOG.filter(
+        (r) => (selCourse === 'ALL' || r.course === selCourse) && (selCuisine === 'ALL' || r.cuisine === selCuisine)
+      );
+      picker.innerHTML = filtered
+        .map(
+          (r) => `
+          <div class="dish-item" style="margin-top:0;">
+            <div>
+              <div style="font-weight:700;font-size:0.84rem;">${r.name}</div>
+              <div style="font-size:0.72rem;color:var(--text-2);" class="tabular">${r.cuisine} · ${r.course} · ${r.kcal} kcal · ${r.p}g P · $${r.cost.toFixed(2)}</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="addDemoDish('${r.id}')">+ Add</button>
+          </div>`
+        )
+        .join('');
+
+      const listEl = document.getElementById('scheduledDinnerList');
+      let tk = 0, tp = 0, tc = 0, tf = 0, tcost = 0;
+
+      if (scheduled.length === 0) {
+        listEl.innerHTML = '<div style="font-size:0.8rem;color:var(--text-3);padding:10px 0;">No dishes yet — click + Add above!</div>';
+      } else {
+        listEl.innerHTML = scheduled
+          .map((s) => {
+            const r = CATALOG.find((x) => x.id === s.recipeId);
+            const mealCost = s.leftover ? 0 : r.cost * s.portions;
+            tk += r.kcal * s.portions;
+            tp += r.p * s.portions;
+            tc += r.c * s.portions;
+            tf += r.f * s.portions;
+            tcost += mealCost;
+            return `
+              <div class="dish-item">
+                <div>
+                  <div style="font-weight:700;font-size:0.82rem;">${r.name}</div>
+                  <div style="display:flex;gap:6px;align-items:center;margin-top:4px;">
+                    <span class="badge badge-sky">${s.portions}x</span>
+                    <button class="badge ${s.leftover ? 'badge-amber' : 'badge-emerald'}" style="border:none;cursor:pointer;" onclick="toggleDemoLeftover(${s.uid})">
+                      ${s.leftover ? 'Leftover ($0.00)' : 'Fresh Cook'} ↻
+                    </button>
+                    <span class="tabular" style="font-size:0.74rem;font-weight:800;color:${s.leftover ? 'var(--text-3)' : 'var(--emerald)'};">$${mealCost.toFixed(2)}</span>
+                  </div>
+                </div>
+                <div style="display:flex;gap:4px;">
+                  <button class="btn btn-ghost btn-sm" onclick="bumpPortion(${s.uid}, 1)">+1x</button>
+                  <button class="btn btn-ghost btn-sm" style="color:var(--rose);" onclick="removeDemoDish(${s.uid})">✕</button>
+                </div>
+              </div>`;
+          })
+          .join('');
+      }
+
+      document.getElementById('calCostBadge').textContent = `$${tcost.toFixed(2)}`;
+      document.getElementById('calCostBig').textContent = `$${tcost.toFixed(2)}`;
+      document.getElementById('calKcalBig').textContent = `${Math.round(tk).toLocaleString()} / 1,800 kcal`;
+      document.getElementById('mKcal').textContent = `${Math.round(tk)} / 1800`;
+      document.getElementById('mProt').textContent = `${Math.round(tp)}g / 150g`;
+      document.getElementById('mCarb').textContent = `${Math.round(tc)}g / 100g`;
+      document.getElementById('mFat').textContent = `${Math.round(tf)}g / 65g`;
+      document.getElementById('bKcal').style.width = Math.min(100, (tk / 1800) * 100) + '%';
+      document.getElementById('bKcal').style.background = tk > 1800 ? 'var(--rose)' : 'var(--sky)';
+      document.getElementById('bProt').style.width = Math.min(100, (tp / 150) * 100) + '%';
+      document.getElementById('bCarb').style.width = Math.min(100, (tc / 100) * 100) + '%';
+      document.getElementById('bCarb').style.background = tc > 100 ? 'var(--rose)' : 'var(--cyan)';
+      document.getElementById('bFat').style.width = Math.min(100, (tf / 65) * 100) + '%';
+    }
+
+    window.addDemoDish = (recipeId) => {
+      scheduled.push({ uid: nextUid++, recipeId, portions: 1, leftover: false });
+      renderCalDemo();
+    };
+    window.toggleDemoLeftover = (uid) => {
+      scheduled = scheduled.map((s) => (s.uid === uid ? { ...s, leftover: !s.leftover } : s));
+      renderCalDemo();
+    };
+    window.bumpPortion = (uid, delta) => {
+      scheduled = scheduled.map((s) => (s.uid === uid ? { ...s, portions: Math.min(6, s.portions + delta) } : s));
+      renderCalDemo();
+    };
+    window.removeDemoDish = (uid) => {
+      scheduled = scheduled.filter((s) => s.uid !== uid);
+      renderCalDemo();
+    };
+
+    document.querySelectorAll('#courseChips .chip').forEach((c) =>
+      c.addEventListener('click', () => {
+        document.querySelectorAll('#courseChips .chip').forEach((x) => x.classList.remove('active'));
+        c.classList.add('active');
+        selCourse = c.dataset.val;
+        renderCalDemo();
+      })
+    );
+    document.querySelectorAll('#cuisineChips .chip').forEach((c) =>
+      c.addEventListener('click', () => {
+        document.querySelectorAll('#cuisineChips .chip').forEach((x) => x.classList.remove('active'));
+        c.classList.add('active');
+        selCuisine = c.dataset.val;
+        renderCalDemo();
+      })
+    );
+    renderCalDemo();
+
+    // ---------- DEMO 2: AI Sous-Chef Buddy ----------
+    const AI_PRESETS = {
+      yt: {
+        user: 'Adapt this YouTube Shorts recipe to high-protein, low-sugar, 1 Base Portion:\n🔗 https://youtube.com/shorts/soy-ginger-chicken',
+        reply: 'I watched the video and normalized everything to 1 Base Portion (~44g protein, 445 kcal, low sugar). One ingredient isn’t in your Master Catalog yet — how would you like to handle it?',
+        missing: 'Dark Sweet Soy Sauce (Kecap Manis · 10ml)',
+        subLabel: 'Light Soy Sauce + pinch monkfruit (Existing ING-022)',
+        addLabel: 'Sauce, Dark Soy (ml · $0.009/ml · FairPrice)',
+        tags: 'Asian · Main · 1 Base Portion',
+        cost: '$4.80 / portion',
+        name: 'Soy-Ginger Braised Chicken Thighs (Low-Sugar)',
+        macros: ['445 kcal', '44g Protein', '8g Carbs', '25g Fat'],
+        ings: ['Chicken, Boneless Thigh — 220 g', 'Aromatic, Ginger — 15 g', 'Wine, Shaoxing Rice — 15 ml'],
+        sop: 'PREP STEPS:\n1. Cut 220g chicken thigh into bite-sized pieces; slice 15g ginger.\n\nCOOKING STEPS:\n2. Sear chicken skin-side down 3 mins until golden.\n3. Add ginger, Shaoxing wine & soy sauce; simmer covered 15 mins.',
+      },
+      prompt: {
+        user: 'Create a kid-friendly high-protein Japanese beef gyudon bowl (no spice, batch prep 4 portions).',
+        reply: 'Done! Kept it savory/umami with zero spice and normalized down to 1 Base Portion so you can scale 4x on the Calendar. One ingredient needs your decision:',
+        missing: 'Mirin Cooking Wine (15ml)',
+        subLabel: 'Shaoxing Rice Wine (Existing ING-024)',
+        addLabel: 'Sauce, Japanese Mirin (ml · $0.014/ml · CS Fresh)',
+        tags: 'Asian · Main · 1 Base Portion',
+        cost: '$7.90 / portion',
+        name: 'Savory High-Protein Beef Gyudon (Kid-Friendly)',
+        macros: ['510 kcal', '48g Protein', '36g Carbs', '18g Fat'],
+        ings: ['Beef, Sliced Lean — 200 g', 'Veg, Onion — 80 g', 'Grain, Mixed Brown Rice — 100 g'],
+        sop: 'PREP STEPS:\n1. Thinly slice 80g onion; separate 200g lean beef slices.\n\nCOOKING STEPS:\n2. Simmer onion in dashi + soy sauce 5 mins until sweet.\n3. Fold in sliced beef for 2 mins until just cooked. Serve over mixed brown rice.',
+      },
+      url: {
+        user: 'Import & adapt for air fryer:\n🔗 https://cookingblog.example/crispy-miso-salmon',
+        reply: 'Parsed the recipe JSON-LD and adapted for a 10-minute air-fryer helper SOP (~42g protein, low carb). Quick catalog check:',
+        missing: 'White Miso Paste (15g)',
+        subLabel: 'Light Soy + Sesame Oil Glaze (Existing)',
+        addLabel: 'Pantry, White Miso Paste (g · $0.018/g · CS Fresh)',
+        tags: 'Western · Main · 1 Base Portion',
+        cost: '$9.60 / portion',
+        name: 'Air-Fryer Miso Garlic Salmon Fillet',
+        macros: ['465 kcal', '43g Protein', '5g Carbs', '29g Fat'],
+        ings: ['Fish, Salmon Fillet — 200 g', 'Aromatic, Garlic — 8 g', 'Oil, Olive Extra Virgin — 8 ml'],
+        sop: 'PREP STEPS:\n1. Pat 200g salmon dry; whisk glaze with minced garlic.\n\nCOOKING STEPS:\n2. Brush glaze on salmon and air-fry at 195°C for 9 minutes until caramelized.',
+      },
+    };
+
+    let activePreset = 'yt';
+    let aiResolvedText = null;
+
+    function renderAiDemo() {
+      const p = AI_PRESETS[activePreset];
+      document.getElementById('aiUserBubble').textContent = p.user;
+      document.getElementById('aiReplyBubble').textContent = aiResolvedText
+        ? `Awesome — updated with "${aiResolvedText}"! Your recipe is 100% matched and ready for 1-click injection.`
+        : p.reply;
+      document.getElementById('aiMissingCard').style.display = aiResolvedText ? 'none' : 'flex';
+      document.getElementById('aiMissingTitle').textContent = p.missing;
+      document.getElementById('aiPreviewTags').textContent = p.tags;
+      document.getElementById('aiPreviewCost').textContent = p.cost;
+      document.getElementById('aiPreviewName').textContent = p.name;
+      document.getElementById('aiPreviewMacros').innerHTML = p.macros
+        .map((m, i) => `<span class="badge ${i === 1 ? 'badge-emerald' : i === 0 ? 'badge-sky' : 'badge-amber'}">${m}</span>`)
+        .join('');
+      const extraLine = aiResolvedText
+        ? `<div style="color:var(--emerald);font-weight:700;">● ${aiResolvedText}</div>`
+        : `<div style="color:var(--amber);font-weight:700;">● ${p.missing} (awaiting choice)</div>`;
+      document.getElementById('aiPreviewIngs').innerHTML =
+        p.ings.map((i) => `<div style="color:var(--text-2);">● ${i}</div>`).join('') + extraLine;
+      document.getElementById('aiPreviewSop').textContent = p.sop;
+      document.getElementById('aiSaveBtn').disabled = !aiResolvedText;
+      document.getElementById('aiSaveBtn').style.opacity = aiResolvedText ? '1' : '0.45';
+      document.getElementById('aiSaveBtn').textContent = aiResolvedText
+        ? '⚡ 1-Click Save to Recipe Vault'
+        : 'Choose Substitute or Add New First';
+    }
+
+    window.resolveAiChoice = (choice) => {
+      const p = AI_PRESETS[activePreset];
+      aiResolvedText = choice === 'sub' ? p.subLabel : p.addLabel;
+      renderAiDemo();
+      showToast(choice === 'sub' ? 'Substituted with existing ingredient!' : 'Added new ingredient to Master Catalog!');
+    };
+    window.saveAiDemoRecipe = () => {
+      showToast('✅ Saved to Recipe Vault & ready for Calendar!');
+    };
+    document.querySelectorAll('#aiPresets .chip').forEach((c) =>
+      c.addEventListener('click', () => {
+        document.querySelectorAll('#aiPresets .chip').forEach((x) => x.classList.remove('active'));
+        c.classList.add('active');
+        activePreset = c.dataset.preset;
+        aiResolvedText = null;
+        renderAiDemo();
+      })
+    );
+    renderAiDemo();
+
+    // ---------- DEMO 3: Helper Portal (EN / TL / ID) ----------
+    const HP_TEXT = {
+      en: {
+        title: 'Helper Portal',
+        t1: 'Meal Schedule', t2: 'Shopping List', t3: 'Cash & Receipts',
+        dish: 'Cantonese Steamed White Fish Fillet (2 portions)',
+        sopTitle: 'Cooking SOP (English)',
+        sop: '1. Pat 500g fish dry, drizzle 20ml Shaoxing wine.\n2. Steam on high heat 7–8 mins.\n3. Discard watery liquid, top with scallions & hot oil.',
+        balLabel: 'Cash Float Balance', healthy: 'Healthy', btn: '📸 Add Receipt / Cash',
+      },
+      tl: {
+        title: 'Helper Portal',
+        t1: 'Iskedyul ng Luto', t2: 'Bibilhin', t3: 'Pera at Resibo',
+        dish: 'Cantonese Steamed White Fish Fillet (2 porsyon)',
+        sopTitle: 'Mga Hakbang sa Pagluluto (Tagalog)',
+        sop: '1. Tuyuin ang 500g isda at lagyan ng 20ml Shaoxing wine.\n2. I-steam sa malakas na apoy nang 7–8 minuto.\n3. Itapon ang sabaw, lagyan ng sibuyas at mainit na mantika.',
+        balLabel: 'Natitirang Pera (Cash Float)', healthy: 'Sapat pa', btn: '📸 Mag-upload ng Resibo',
+      },
+      id: {
+        title: 'Portal Asisten',
+        t1: 'Jadwal Masak', t2: 'Daftar Belanja', t3: 'Uang & Struk',
+        dish: 'Ikan Fillet Kukus Kanton (2 porsi)',
+        sopTitle: 'Langkah Memasak (Bahasa Indonesia)',
+        sop: '1. Keringkan 500g ikan, siram 20ml arak masak Shaoxing.\n2. Kukus api besar selama 7–8 menit hingga matang.\n3. Buang air kukusan, taburi daun bawang & siram minyak panas.',
+        balLabel: 'Sisa Uang Belanja', healthy: 'Cukup', btn: '📸 Unggah Struk / Tunai',
+      },
+    };
+    let hpLang = 'en';
+    let hpTab = 'sched';
+    let hpShopItems = [
+      { name: 'Fish, White Fillet (CS Fresh)', qty: '500 g', done: false },
+      { name: 'Veg, Kang Kong (FairPrice)', qty: '440 g', done: true },
+      { name: 'Aromatic, Ginger (FairPrice)', qty: '30 g', done: false },
+      { name: 'Aromatic, Scallion (FairPrice)', qty: '40 g', done: false },
+    ];
+
+    function renderHelperPhone() {
+      const s = HP_TEXT[hpLang];
+      document.getElementById('hpTitle').textContent = s.title;
+      document.getElementById('htab1').textContent = s.t1;
+      document.getElementById('htab2').textContent = s.t2;
+      document.getElementById('htab3').textContent = s.t3;
+      const body = document.getElementById('hpBody');
+
+      if (hpTab === 'sched') {
+        body.innerHTML = `
+          <div style="font-size:0.72rem;font-weight:700;color:var(--sky);margin-bottom:8px;">2026-12-14 · DINNER</div>
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px;">
+            <div style="font-weight:800;font-size:0.86rem;">${s.dish}</div>
+            <div style="margin-top:8px;font-size:0.72rem;font-weight:700;color:var(--emerald);">${s.sopTitle}</div>
+            <pre style="margin-top:6px;font-family:inherit;font-size:0.76rem;white-space:pre-wrap;color:var(--text-2);line-height:1.5;">${s.sop}</pre>
+          </div>
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:12px;">
+            <div style="font-weight:700;font-size:0.82rem;">Zi Char Garlic Kang Kong (2x)</div>
+            <div style="font-size:0.72rem;color:var(--text-2);margin-top:2px;">440g Kang Kong · 30g Garlic · 20ml Oil</div>
+          </div>`;
+      } else if (hpTab === 'shop') {
+        body.innerHTML = hpShopItems
+          .map(
+            (it, idx) => `
+            <div onclick="toggleHpShop(${idx})" style="display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);margin-bottom:8px;cursor:pointer;opacity:${it.done ? 0.48 : 1};">
+              <div style="font-size:0.82rem;font-weight:600;${it.done ? 'text-decoration:line-through;' : ''}">${it.done ? '☑️' : '⬜'} ${it.name}</div>
+              <div class="tabular" style="font-size:0.82rem;font-weight:800;color:var(--sky);">${it.qty}</div>
+            </div>`
+          )
+          .join('');
+      } else {
+        body.innerHTML = `
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;">
+            <div style="font-size:0.72rem;color:var(--text-2);text-transform:uppercase;font-weight:700;">${s.balLabel}</div>
+            <div class="tabular" style="font-size:1.9rem;font-weight:900;color:var(--emerald);margin:4px 0;">$168.40</div>
+            <span class="badge badge-emerald">✓ ${s.healthy}</span>
+            <button class="btn btn-primary" style="width:100%;margin-top:14px;" onclick="showToast('Helper snapped receipt → Cash Float updated!')">${s.btn}</button>
+          </div>
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;font-size:0.8rem;">
+            <span><strong>FairPrice</strong> · Dec 12</span>
+            <span style="color:var(--emerald);font-weight:700;">✅ Logged ($42.80)</span>
+          </div>`;
+      }
+    }
+
+    window.setHelperLang = (code, btn) => {
+      hpLang = code;
+      document.querySelectorAll('#langSwitcher .chip').forEach((c) => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderHelperPhone();
+    };
+    window.setHelperTab = (tab, btn) => {
+      hpTab = tab;
+      document.querySelectorAll('.phone-nav button').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderHelperPhone();
+    };
+    window.toggleHpShop = (idx) => {
+      hpShopItems[idx].done = !hpShopItems[idx].done;
+      renderHelperPhone();
+    };
+    renderHelperPhone();
+
+    // ---------- DEMO 4: SG Receipt OCR & Float ----------
+    let demoFloat = 168.4;
+    let learnedCarrot = false;
+
+    function updateFloatUi() {
+      const low = demoFloat <= 50;
+      const el = document.getElementById('ocrFloatVal');
+      const bd = document.getElementById('ocrFloatBadge');
+      el.textContent = `$${demoFloat.toFixed(2)}`;
+      el.style.color = low ? 'var(--rose)' : 'var(--emerald)';
+      bd.className = 'badge ' + (low ? 'badge-rose' : 'badge-emerald');
+      bd.textContent = low ? '🚨 LOW FLOAT — Top Up Needed!' : 'Healthy (Threshold $50)';
+    }
+
+    window.runOcrScan = (type) => {
+      const beam = document.getElementById('scanBeam');
+      beam.classList.add('scanning');
+      setTimeout(() => {
+        beam.classList.remove('scanning');
+        if (type === 'fairprice') {
+          demoFloat = Math.max(-999, +(demoFloat - 22.5).toFixed(2));
+          updateFloatUi();
+          document.getElementById('ocrResults').innerHTML = `
+            <div class="dish-item" style="margin:0;"><span>NF JP CUCUMBER 400G → <strong style="color:var(--sky);">Veg, Cucumber</strong></span><span class="badge badge-emerald">Auto ✓</span></div>
+            <div class="dish-item" style="margin:0;"><span>KAMPONG CHICKEN 1.2KG → <strong style="color:var(--sky);">Chicken, Kampong</strong></span><span class="badge badge-emerald">Auto ✓</span></div>
+            <div class="dish-item" style="margin:0;"><span>HANA DISHWASH + PLASTIC BAG</span><span class="badge badge-sky">Non_Meal</span></div>
+            <div class="dish-item" style="margin:0;border-color:${learnedCarrot ? 'var(--emerald)' : 'var(--amber)'};">
+              <span>FP PASAR CARROTS 1PK ($1.85)</span>
+              ${
+                learnedCarrot
+                  ? '<span class="badge badge-emerald">Learned Alias (500g) ✓</span>'
+                  : '<button class="btn btn-primary btn-sm" onclick="learnCarrotSku()">Approve 500g &amp; Learn</button>'
+              }
+            </div>`;
+          showToast('FairPrice $22.50 logged → Balance updated immediately!');
+        } else {
+          demoFloat = Math.max(-999, +(demoFloat - 18.0).toFixed(2));
+          updateFloatUi();
+          document.getElementById('ocrResults').innerHTML = `
+            <div class="dish-item" style="margin:0;"><span>Wet Market Cash Entry (No Receipt)</span><span class="badge badge-emerald">-$18.00 Logged ✓</span></div>
+            <div style="font-size:0.78rem;color:var(--text-2);padding:4px;">Balance updated in 0 seconds for your helper, and quietly queued in your Side Menu if you want to tag items later.</div>`;
+          showToast('Wet Market $18.00 deducted from Cash Float!');
+        }
+      }, 650);
+    };
+
+    window.learnCarrotSku = () => {
+      learnedCarrot = true;
+      showToast('🧠 Learned! "FP PASAR CARROTS 1PK = 500g" will auto-match forever!');
+      runOcrScan('fairprice');
+      demoFloat = +(demoFloat + 22.5).toFixed(2); // keep balance unchanged on demo re-render
+      updateFloatUi();
+    };
+
+    window.resetOcrDemo = () => {
+      demoFloat = 168.4;
+      learnedCarrot = false;
+      updateFloatUi();
+      document.getElementById('ocrResults').innerHTML =
+        '<div style="color:var(--text-2);padding:16px 0;text-align:center;">Reset to $168.40 — click <strong>Scan FairPrice</strong> or <strong>Log Wet Market</strong> to try again!</div>';
+    };
+
+    window.copyAgentPrompt = () => {
+      const txt = document.getElementById('agentPromptText').textContent;
+      navigator.clipboard.writeText(txt);
+      showToast('📋 Copied AI Agent prompt to clipboard!');
+    };
+  </script>
+</body>
+</html>

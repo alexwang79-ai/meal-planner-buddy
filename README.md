@@ -13,9 +13,11 @@
 
 <br/>
 
+[![✨ Interactive Live Showcase](https://img.shields.io/badge/✨_Try_Interactive_Showcase-38BDF8?style=for-the-badge&logoColor=04131C)](https://alexwang79-ai.github.io/meal-planner-buddy/)
+&nbsp;&nbsp;
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/alexwang79-ai/meal-planner-buddy)
 &nbsp;&nbsp;
-[![Setup Guide](https://img.shields.io/badge/📖_Step--by--Step_Setup_Guide-0284C7?style=for-the-badge)](./SETUP_GUIDE.md)
+[![Setup Guide](https://img.shields.io/badge/📖_Setup_Guide-0284C7?style=for-the-badge)](./SETUP_GUIDE.md)
 &nbsp;&nbsp;
 [![AI Agent SKILL.md](https://img.shields.io/badge/🤖_AI_Agent_SKILL.md-10B981?style=for-the-badge)](./skills/meal-planner-buddy-setup/SKILL.md)
 
